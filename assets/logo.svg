@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#0F2226"/>
+  <!-- IoT sinyal yayları -->
+  <g fill="none" stroke="#F6A55A" stroke-width="22" stroke-linecap="round">
+    <path d="M206 132 a70 70 0 0 1 100 0"/>
+    <path d="M176 102 a112 112 0 0 1 160 0"/>
+  </g>
+  <circle cx="256" cy="160" r="14" fill="#F6A55A"/>
+  <!-- göz -->
+  <path d="M70 300 Q256 120 442 300 Q256 480 70 300 Z" fill="#19353A" stroke="#39CDAA" stroke-width="26" stroke-linejoin="round"/>
+  <!-- iris -->
+  <circle cx="256" cy="300" r="86" fill="#BEE167"/>
+  <circle cx="256" cy="300" r="52" fill="#0F2226"/>
+  <!-- yaprak (pupil içinde) -->
+  <path d="M232 322 C232 280 262 266 290 268 C290 300 270 326 232 322 Z" fill="#39CDAA"/>
+  <path d="M236 318 L270 284" stroke="#0F2226" stroke-width="6" stroke-linecap="round"/>
+</svg>
