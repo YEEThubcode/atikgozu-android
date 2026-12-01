@@ -1,0 +1,9 @@
+{
+  "appId": "com.atikgozu.app",
+  "appName": "AtıkGözü",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F4F7EB",
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}
