@@ -1,0 +1,78 @@
+name: Android APK (AI)
+
+on:
+  push:
+    branches: [ai]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Bağımlılıkları kur
+        run: |
+          npm install
+          npm install --no-save @tensorflow/tfjs@4 @tensorflow-models/mobilenet@2
+
+      - name: Yapay zekâ dosyalarını hazırla (MobileNet)
+        run: |
+          node scripts/ai_hazirla.mjs
+          ls -la www www/model || true
+
+      - name: Android projesini oluştur
+        run: npx cap add android
+
+      - name: Kamera iznini ekle
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.CAMERA' $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n</manifest>#' $M
+
+      - name: Uygulama ikonunu oluştur
+        continue-on-error: true
+        run: |
+          node -e "require('sharp')('assets/logo.svg',{density:300}).resize(1024,1024).flatten({background:'#0F2226'}).png().toFile('assets/icon-only.png').then(()=>console.log('ikon hazır'))"
+          npx capacitor-assets generate --android --iconBackgroundColor '#0F2226'
+
+      - name: Web dosyalarını kopyala
+        run: npx cap sync android
+
+      - name: APK derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: APK'yı adlandır
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk AtikGozu_AI.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AtikGozu-AI-apk
+          path: AtikGozu_AI.apk
+
+      - name: Releases sayfasına koy
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: AtıkGözü AI v2.0.${{ github.run_number }} (gerçek görüntü tanıma)
+          body: |
+            Yeni sürüm: kamerayla çekilen fotoğraf telefonda MobileNet yapay zekâ modeliyle tanınır.
+            Telefonda **AtikGozu_AI.apk** dosyasını indir ve aç. Eski sürümün (AtıkGözü) yanına "AtıkGözü AI" adıyla ayrı uygulama olarak kurulur.
+            İlk kurulumda "bilinmeyen kaynaklardan yükleme" iznini onayla.
+          files: AtikGozu_AI.apk
+          make_latest: true
