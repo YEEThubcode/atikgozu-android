@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AtıkGözü">
+<meta name="theme-color" content="#0F2226">
+<title>AtıkGözü</title>
+<style>
+:root{--bg:#0F2226;--card:#19353A;--line:#2F5656;--ink:#F4F7EB;--mut:#B8CCC5;--teal:#39CDAA;--lime:#BEE167;--orange:#F6A55A;--red:#EF6B5B;
+--paper:#F4F7EB;--pink:#e9efe6;--dk:#0F2226;--dk2:#2F5656;
+--yel:#F2C230;--blu:#2A7DE1;--gry:#8C99A0;--grn:#3FA35B;--brn:#9A6A3A;--trn:#cfd8dc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;border:0;cursor:pointer}
+/* masaüstü düzeni */
+.desk{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:32px}
+.side{max-width:330px}
+.side h1{font-size:34px;margin:12px 0 6px;letter-spacing:-.5px}.side h1 span{color:var(--teal)}
+.side p{color:var(--mut);line-height:1.5;font-size:15px}
+.side .jump{display:grid;gap:8px;margin-top:18px}
+.side .jump button{background:var(--card);color:var(--ink);text-align:left;padding:11px 14px;border-radius:12px;border:1px solid var(--line);font-size:14px}
+.side .jump button:hover{border-color:var(--teal)}
+.side .badge{display:inline-block;background:var(--lime);color:var(--dk);font-weight:800;font-size:12px;padding:6px 10px;border-radius:20px}
+.frame{width:390px;height:844px;border-radius:52px;border:12px solid #071417;background:var(--paper);position:relative;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.5);flex:none}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;color:var(--dk)}
+@media (max-width:560px){.desk{padding:0;display:block}.side{display:none}.frame{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}}
+/* ekranlar */
+.status{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:700}
+@media (max-width:560px){.status{display:none}.toast{top:max(12px,env(safe-area-inset-top))}.scr{padding-top:max(12px,env(safe-area-inset-top))}.nav{height:calc(82px + env(safe-area-inset-bottom))}}
+.scr{display:none;flex:1;overflow-y:auto;padding:8px 20px 100px}
+.scr.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hdr{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
+.hdr .back{width:38px;height:38px;border-radius:12px;background:var(--pink);font-size:20px;color:var(--dk)}
+.hdr h2{margin:0;font-size:20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}.logo span{color:#1f9c80}
+.logo svg{width:40px;height:40px}
+.card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 2px 0 rgba(15,34,38,.06);margin-bottom:14px}
+.dark{background:var(--bg);color:var(--ink)}
+.muted{color:#4B6256;font-size:14px}
+.big{font-size:26px;font-weight:900;letter-spacing:-.5px;margin:4px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border-radius:16px;font-weight:800;font-size:17px;background:var(--teal);color:var(--dk)}
+.btn.sec{background:var(--pink);color:var(--dk)}.btn.lime{background:var(--lime)}
+.row{display:flex;align-items:center;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:20px;background:var(--pink);font-size:13px;font-weight:700;margin:0 6px 8px 0;color:var(--dk)}
+.chip.on{background:var(--dk);color:var(--lime)}
+.bar{height:10px;border-radius:6px;background:#e3e9e1;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;transition:width .8s}
+.pct{font-weight:900;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.input{width:100%;padding:15px 14px;border-radius:14px;border:1.5px solid #d5dfd6;font-size:16px;margin-bottom:12px;background:#fff}
+.tabs{display:flex;background:var(--pink);border-radius:14px;padding:4px;margin-bottom:16px}.tabs button{flex:1;padding:10px;border-radius:11px;background:none;font-weight:800;color:var(--dk2)}.tabs button.on{background:#fff;color:var(--dk)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#fff;border-top:1px solid #e3e9e1;display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px}
+.nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#7b8f88;width:68px}
+.nav button svg{width:24px;height:24px}
+.nav button.on{color:var(--dk)}.nav button.on svg{stroke:#1f9c80}
+.nav .fab{margin-top:-30px}.nav .fab div{width:62px;height:62px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(57,205,170,.5)}
+.hide{display:none!important}
+/* kamera */
+.cam{height:330px;border-radius:24px;background:#13292d;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.cam img{width:100%;height:100%;object-fit:cover}
+.cam .corner{position:absolute;width:40px;height:40px;border:4px solid var(--teal)}
+.c1{top:18px;left:18px;border-right:0!important;border-bottom:0!important;border-radius:12px 0 0 0}.c2{top:18px;right:18px;border-left:0!important;border-bottom:0!important;border-radius:0 12px 0 0}
+.c3{bottom:18px;left:18px;border-right:0!important;border-top:0!important;border-radius:0 0 0 12px}.c4{bottom:18px;right:18px;border-left:0!important;border-top:0!important;border-radius:0 0 12px 0}
+.scan{position:absolute;left:10%;right:10%;height:3px;background:var(--lime);box-shadow:0 0 16px var(--lime);top:20%;animation:sc 1.4s ease-in-out infinite alternate}
+@keyframes sc{to{top:78%}}
+.shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid var(--teal);margin:18px auto 6px;display:block}
+.binTag{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;font-weight:900;font-size:16px}
+.map{height:230px;border-radius:20px;position:relative;overflow:hidden;background:#dfe9dc}
+.map .road{position:absolute;background:#fff}
+.map .bld{position:absolute;background:#c9d8c6;border-radius:8px;font-size:11px;font-weight:800;color:#4B6256;display:flex;align-items:center;justify-content:center}
+.pin{position:absolute;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.25);border:3px solid #fff;cursor:pointer}
+.pin b{transform:rotate(45deg);font-size:10px;color:#0F2226}
+.me{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--blu);border:3px solid #fff;box-shadow:0 0 0 8px rgba(42,125,225,.2)}
+.qr{width:120px;height:120px;background:#fff;padding:10px;border-radius:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;border:1px solid #e3e9e1}
+.qr i{background:var(--dk);border-radius:2px}.qr i.o{background:transparent}
+.toast{position:absolute;left:16px;right:16px;top:56px;background:var(--dk);color:var(--ink);padding:14px 16px;border-radius:16px;font-size:14px;font-weight:600;z-index:9;box-shadow:0 12px 30px rgba(0,0,0,.35);transform:translateY(-300%);opacity:0;visibility:hidden;transition:.35s}
+.toast.on{transform:none;opacity:1;visibility:visible}
+.toast b{color:var(--lime)}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi div{background:var(--bg);color:var(--ink);border-radius:16px;padding:14px}
+.kpi b{display:block;font-size:26px;font-weight:900}.kpi small{color:var(--mut);font-size:12px}
+.alert{border-left:5px solid var(--red)}
+.spark{display:flex;align-items:flex-end;gap:5px;height:70px}.spark i{flex:1;background:var(--teal);border-radius:5px 5px 0 0}
+.lvl{width:100%;height:12px;border-radius:8px;background:#e3e9e1;margin-top:8px;overflow:hidden}
+.note{font-size:12px;color:#4B6256;background:#eef3ea;border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.45}
+.spin{width:56px;height:56px;border-radius:50%;border:6px solid #d5e3dc;border-top-color:var(--teal);animation:r 1s linear infinite;margin:30px auto 14px}
+@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="desk">
+  <div class="side">
+    <span class="badge">ANDROID UYGULAMASI</span>
+    <h1>Atık<span>Gözü</span></h1>
+    <p>Yapay zekâ + IoT destekli akıllı atık ayrıştırma. Yapay zekâ tanıma şimdilik <b>demo</b>, akıllı kutu sensör verileri <b>simülasyondur</b>.</p>
+    <p>Telefonda açarsan tam ekran çalışır. “Ana ekrana ekle” ile uygulama gibi kullanılabilir.</p>
+    <div class="jump">
+      <button onclick="go('login')">1 · Giriş / Kayıt</button>
+      <button onclick="go('home')">2 · Ana sayfa</button>
+      <button onclick="go('scan')">3 · Kamera ile atık tanıma</button>
+      <button onclick="demo('pet')">4 · Sonuç ve yönlendirme</button>
+      <button onclick="demo('mix')">5 · Düşük güven (manuel seçim)</button>
+      <button onclick="go('map')">6 · Akıllı kutular haritası (IoT)</button>
+      <button onclick="openBin('A-01')">7 · Kutu detayı / QR</button>
+      <button onclick="go('profile')">8 · Puan ve görevler</button>
+      <button onclick="go('admin')">9 · Kurum paneli (yönetici)</button>
+    </div>
+  </div>
+
+  <div class="frame"><div class="app" id="app">
+    <div class="status"><span id="clock">09:41</span><span>●●● 5G ▮</span></div>
+    <div class="toast" id="toast"></div>
+
+    <!-- 1 GİRİŞ -->
+    <section class="scr" id="login">
+      <div style="text-align:center;margin:30px 0 26px">
+        <div id="bigLogo" style="width:96px;height:96px;margin:0 auto 14px"></div>
+        <div class="big">Atık<span style="color:#1f9c80">Gözü</span></div>
+        <div class="muted">Doğru atık, doğru kutu.</div>
+      </div>
+      <div class="tabs"><button class="on" id="tIn" onclick="tab(1)">Giriş yap</button><button id="tUp" onclick="tab(2)">Kayıt ol</button></div>
+      <div id="upOnly" class="hide"><input class="input" placeholder="Ad soyad"></div>
+      <input class="input" placeholder="Okul e-postası (ör. ad@ogr.balikesir.edu.tr)" inputmode="email">
+      <input class="input" placeholder="Şifre" type="password">
+      <div id="upOnly2" class="hide">
+        <div class="muted" style="margin:-2px 0 8px">Pilot alanını seç</div>
+        <span class="chip on">Altınoluk MYO</span><span class="chip">Yurt</span><span class="chip">Diğer</span>
+      </div>
+      <button class="btn" onclick="go('home')">Devam et</button>
+      <button class="btn sec" style="margin-top:10px" onclick="go('home')">Misafir olarak dene</button>
+      <div class="note">🔒 Konum izni isteğe bağlıdır. Fotoğraflar yalnızca tanıma için kullanılır, saklanmaz (KVKK).</div>
+    </section>
+
+    <!-- 2 ANA SAYFA -->
+    <section class="scr" id="home">
+      <div class="row" style="justify-content:space-between;margin:4px 0 14px">
+        <div class="logo"><span id="smallLogo" style="display:flex"></span><b>Atık<span>Gözü</span></b></div>
+        <span class="chip on" onclick="go('profile')">⭐ <span class="pts">120</span></span>
+      </div>
+      <div class="card dark">
+        <div style="color:var(--mut);font-size:14px">Merhaba Tolga 👋</div>
+        <div class="big" style="color:var(--ink)">Atığını tanıyalım.</div>
+        <div style="color:var(--mut);font-size:14px;margin-bottom:14px">Bugün neyi ayrıştırmak istiyorsun?</div>
+        <button class="btn" onclick="go('scan')">📷 Fotoğraf çek</button>
+      </div>
+      <div class="row" style="justify-content:space-between;margin:18px 2px 10px"><b>Yakındaki akıllı kutular</b><a onclick="go('map')" style="color:#1f9c80;font-weight:800;font-size:14px;cursor:pointer">Haritada gör →</a></div>
+      <div id="homeBins"></div>
+      <div class="card" style="background:var(--lime)">
+        <b>🎯 Bugünün görevi</b>
+        <div style="font-size:14px;margin-top:4px">3 farklı atığı doğru ayrıştır → +30 puan</div>
+        <div class="lvl" style="background:#d9ea9a"><i style="display:block;height:100%;width:33%;background:var(--dk)"></i></div>
+      </div>
+    </section>
+
+    <!-- 3 KAMERA -->
+    <section class="scr" id="scan">
+      <div class="hdr"><button class="back" onclick="go('home')">‹</button><h2>Atık tanıma</h2></div>
+      <div class="cam" id="cam">
+        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+        <div class="scan"></div>
+        <div id="camTxt" style="text-align:center;padding:0 40px;font-size:14px">Atığı çerçevenin ortasına getir</div>
+      </div>
+      <label class="shutter" for="file" title="Fotoğraf çek"></label>
+      <input type="file" id="file" accept="image/*" capture="environment" class="hide" onchange="photo(this)">
+      <div class="muted" style="text-align:center;margin-bottom:14px">Fotoğraf çek veya galeriden seç</div>
+      <div class="muted" style="margin-bottom:8px"><b>Sunum için hızlı örnekler:</b></div>
+      <span class="chip" onclick="demo('pet')">🧴 PET şişe</span><span class="chip" onclick="demo('glass')">🫙 Cam kavanoz</span>
+      <span class="chip" onclick="demo('box')">📦 Karton kutu</span><span class="chip" onclick="demo('can')">🥫 Metal kutu</span>
+      <span class="chip" onclick="demo('bat')">🔋 Pil</span><span class="chip" onclick="demo('mix')">🥤 Karışık bardak</span>
+    </section>
+
+    <!-- ANALİZ -->
+    <section class="scr" id="analyze">
+      <div class="hdr"><button class="back" onclick="go('scan')">‹</button><h2>Analiz ediliyor</h2></div>
+      <div class="card" style="text-align:center"><div class="spin"></div><b>Yapay zekâ atığı tanıyor…</b>
+      <div class="muted" style="margin-top:6px">Görüntü sınıflandırma → yerel kural eşleştirme</div></div>
+    </section>
+
+    <!-- 4 SONUÇ -->
+    <section class="scr" id="result">
+      <div class="hdr"><button class="back" onclick="go('scan')">‹</button><h2>Sonuç</h2></div>
+      <div class="card">
+        <div class="row"><div id="rIcon" style="font-size:44px;width:70px;height:70px;border-radius:18px;background:var(--pink);display:flex;align-items:center;justify-content:center"></div>
+        <div><div class="muted">Tahmin</div><div class="big" id="rName"></div><div class="muted" id="rConf"></div></div></div>
+        <div class="bar" style="margin-top:12px"><i id="rBar" style="background:var(--teal)"></i></div>
+      </div>
+      <div class="card">
+        <div class="muted" style="margin-bottom:8px">Nereye atmalıyım?</div>
+        <div class="binTag" id="rBin"></div>
+        <div style="margin-top:12px;font-size:15px;line-height:1.45" id="rTip"></div>
+        <div class="note">📋 Bilgi: <b>Altınoluk MYO pilot alan kurallarına</b> göre gösterilir. Kutu kararı yapay zekâdan değil, kurumun onayladığı kural tablosundan gelir.</div>
+      </div>
+      <div class="card" id="rNear">
+        <div class="muted">En yakın uygun akıllı kutu</div>
+        <div class="row" style="justify-content:space-between;margin-top:6px"><b id="rNearName"></b><span class="pct" id="rNearPct"></span></div>
+        <div class="bar" style="margin-top:8px"><i id="rNearBar"></i></div>
+        <div class="muted" style="margin-top:6px" id="rNearInfo"></div>
+      </div>
+      <button class="btn" id="rGo" onclick="done()">✓ Attım, puanımı al</button>
+      <button class="btn sec" style="margin-top:10px" onclick="go('map')">🗺️ Haritada göster</button>
+    </section>
+
+    <!-- 5 DÜŞÜK GÜVEN -->
+    <section class="scr" id="lowconf">
+      <div class="hdr"><button class="back" onclick="go('scan')">‹</button><h2>Emin olamadım</h2></div>
+      <div class="card" style="border:2px solid var(--orange)">
+        <div style="font-size:40px">🤔</div>
+        <div class="big" style="font-size:22px" id="lcConf">Güven düşük</div>
+        <div class="muted">Bu ürün birden fazla malzemeden oluşuyor olabilir (ör. karton bardak + plastik kapak). Yanlış yönlendirme yapmamak için kesin bir öneri vermiyorum.</div>
+      </div>
+      <button class="btn sec" onclick="go('scan')">📷 Başka açıdan tekrar çek</button>
+      <div class="muted" style="margin:16px 2px 8px"><b>ya da kendin seç:</b></div>
+      <span class="chip" onclick="demo('box')">📦 Kâğıt / karton</span><span class="chip" onclick="demo('pet')">🧴 Plastik</span>
+      <span class="chip" onclick="demo('can')">🥫 Metal</span><span class="chip" onclick="demo('glass')">🫙 Cam</span><span class="chip" onclick="demo('trash')">🗑️ Geri dönüşmez</span>
+      <div class="note">İpucu: Kapağı ayır, parçaları ayrı ayrı tara.</div>
+    </section>
+
+    <!-- 6 HARİTA -->
+    <section class="scr" id="map">
+      <div class="hdr"><button class="back" onclick="go('home')">‹</button><h2>Akıllı kutular</h2></div>
+      <div class="map" id="mapBox">
+        <div class="road" style="left:0;right:0;top:46%;height:16px"></div>
+        <div class="road" style="top:0;bottom:0;left:52%;width:16px"></div>
+        <div class="bld" style="left:6%;top:8%;width:38%;height:30%">A BLOK</div>
+        <div class="bld" style="left:62%;top:8%;width:32%;height:30%">B BLOK</div>
+        <div class="bld" style="left:6%;top:60%;width:38%;height:32%">KANTİN</div>
+        <div class="bld" style="left:62%;top:60%;width:32%;height:32%">YURT</div>
+        <div class="me" style="left:47%;top:52%"></div>
+      </div>
+      <div style="margin:12px 0 4px"><span class="chip on" data-f="all" onclick="filt(this)">Tümü</span><span class="chip" data-f="Plastik" onclick="filt(this)">Plastik</span><span class="chip" data-f="Kâğıt" onclick="filt(this)">Kâğıt</span><span class="chip" data-f="Cam" onclick="filt(this)">Cam</span><span class="chip" data-f="Pil" onclick="filt(this)">Pil / E-atık</span></div>
+      <div id="mapList"></div>
+      <div class="note">📡 Doluluk değerleri kutuların kapağındaki sensörden <b>her 15 dakikada</b> bir gelir. Dolu kutular önerilmez.</div>
+    </section>
+
+    <!-- 7 KUTU DETAY -->
+    <section class="scr" id="bin">
+      <div class="hdr"><button class="back" onclick="go('map')">‹</button><h2 id="bTitle"></h2></div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><div><div class="muted" id="bId"></div><div class="big" id="bType"></div></div><div class="dot" id="bDot" style="width:16px;height:16px"></div></div>
+        <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted">Doluluk</span><span class="pct" style="font-size:22px" id="bPct"></span></div>
+        <div class="bar" style="height:14px;margin-top:6px"><i id="bBar"></i></div>
+        <div class="row" style="justify-content:space-between;margin-top:12px;font-size:13px;color:#4B6256"><span>🔋 Pil <b id="bBat"></b></span><span>🕒 Son ölçüm <b id="bLast"></b></span><span>📶 Wi-Fi</span></div>
+        <div class="note" id="bSensor"></div>
+      </div>
+      <div class="card row">
+        <div class="qr" id="qr"></div>
+        <div style="flex:1"><b>Kutu QR kodu</b><div class="muted" style="margin-top:4px">Kutunun üzerindeki kodu okutunca bu sayfa açılır ve o noktada kabul edilen atıklar görünür.</div></div>
+      </div>
+      <div class="card"><b>✅ Kabul edilenler</b><div class="muted" id="bOk" style="margin-top:6px;line-height:1.5"></div>
+      <div style="margin-top:10px"><b>⛔ Atma</b></div><div class="muted" id="bNo" style="margin-top:6px;line-height:1.5"></div></div>
+      <button class="btn sec" onclick="report()">⚠️ Kutuyla ilgili sorun bildir</button>
+    </section>
+
+    <!-- 8 PROFİL -->
+    <section class="scr" id="profile">
+      <div class="hdr"><button class="back" onclick="go('home')">‹</button><h2>Puan ve görevler</h2></div>
+      <div class="card dark" style="text-align:center">
+        <div style="font-size:42px">🌱</div><div class="big" style="color:var(--lime)"><span class="pts">120</span> puan</div>
+        <div style="color:var(--mut);font-size:14px">Kampüs sıralaması: <b style="color:var(--ink)">7.</b> / 214 öğrenci</div>
+      </div>
+      <div class="card"><b>Bu ay</b>
+        <div class="row" style="justify-content:space-around;margin-top:10px;text-align:center">
+          <div><div class="big" id="scanCount">14</div><div class="muted">tarama</div></div>
+          <div><div class="big">2,1 kg</div><div class="muted">ayrıştırılan</div></div>
+          <div><div class="big">%93</div><div class="muted">doğru kutu</div></div>
+        </div></div>
+      <div class="card"><b>Görevler</b>
+        <div class="row" style="margin-top:10px"><span>✅</span><div style="flex:1">İlk taramanı yap</div><b>+10</b></div>
+        <div class="row" style="margin-top:10px"><span>⏳</span><div style="flex:1">3 farklı atık ayrıştır (1/3)</div><b>+30</b></div>
+        <div class="row" style="margin-top:10px"><span>🔋</span><div style="flex:1">Pil toplama noktasına git</div><b>+50</b></div>
+      </div>
+      <div class="note" style="text-align:center;margin-bottom:12px">⚙️ <span id="core"></span></div>
+      <button class="btn lime" onclick="go('admin')">🏫 Kurum paneline geç (yönetici)</button>
+      <button class="btn sec" style="margin-top:10px" onclick="go('login')">Çıkış yap</button>
+    </section>
+
+    <!-- 9 KURUM PANELİ -->
+    <section class="scr" id="admin">
+      <div class="hdr"><button class="back" onclick="go('profile')">‹</button><h2>Kurum paneli</h2></div>
+      <div class="muted" style="margin:-8px 0 12px">Altınoluk MYO · Pilot · canlı veri</div>
+      <div class="kpi">
+        <div><b id="kBins">8</b><small>bağlı akıllı kutu</small></div>
+        <div><b id="kFull" style="color:var(--orange)">0</b><small>boşaltma bekliyor</small></div>
+        <div><b>1.284</b><small>bu ayki tarama</small></div>
+        <div><b>%91</b><small>doğru ayrıştırma</small></div>
+      </div>
+      <div id="alerts"></div>
+      <div class="card"><b>En çok taranan atıklar</b>
+        <div id="topWaste" style="margin-top:8px"></div></div>
+      <div class="card"><b>Haftalık tarama</b>
+        <div class="spark" style="margin-top:12px"><i style="height:40%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:82%"></i><i style="height:35%"></i><i style="height:22%"></i></div>
+        <div class="row muted" style="justify-content:space-between;font-size:11px;margin-top:4px"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div></div>
+      <div class="card"><b>Tüm kutular</b><div id="adminBins" style="margin-top:8px"></div></div>
+      <div class="note">Panel yalnızca toplu ve anonim veri gösterir; kişisel veri içermez.</div>
+    </section>
+
+    <nav class="nav" id="nav">
+      <button data-n="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ana sayfa</button>
+      <button data-n="map" onclick="go('map')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Kutular</button>
+      <button class="fab" data-n="scan" onclick="go('scan')"><div><svg viewBox="0 0 24 24" fill="none" stroke="#0F2226" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div></button>
+      <button data-n="profile" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Puanım</button>
+      <button data-n="admin" onclick="go('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Panel</button>
+    </nav>
+  </div></div>
+</div>
+
+<script>
+{
+// ---------- Rust çekirdeğine köprü ----------
+// Uygulama mantığı (kural tablosu, doluluk hesabı, demo tanıma, sensör simülasyonu).
+const TAURI = window.__TAURI__ && window.__TAURI__.core;
+const Yedek = (() => {
+  const H = 80, BEN = [47, 52], ESIK = 85;
+  const KUR = {Plastik:['Sarı kutu (plastik)','#F2C230','PET şişe, plastik ambalaj, deterjan şişesi, poşet (temiz)','Islak mendil, yemek artığı, kirli ambalaj'],
+    'Kâğıt':['Mavi kutu (kâğıt/karton)','#2A7DE1','Kâğıt, karton kutu, gazete, defter (temiz ve kuru)','Yağlı pizza kutusu, peçete, karton bardak'],
+    Cam:['Yeşil kutu (cam)','#3FA35B','Cam şişe ve kavanoz (kapaksız)','Ayna, ampul, seramik, pencere camı'],
+    Metal:['Gri kutu (metal)','#8C99A0','İçecek kutusu, konserve kutusu, metal kapak','Dolu sprey kutusu, pil'],
+    Pil:['Pil / e-atık toplama kutusu','#CFD8DC','Kullanılmış pil, küçük elektronik, şarj aleti','Büyük beyaz eşya, ampul (ayrı nokta)'],
+    'Çöp':['Genel atık (siyah)','#2B2B2B','Geri dönüşmeyen atıklar','Geri dönüşebilen atıklar']};
+  const ORN = {pet:['PET şişe','🧴',94,'Plastik','Şişeyi boşalt ve ez. Kapağı çıkar; kapak da plastik kutuya gider.'],
+    glass:['Cam kavanoz','🫙',91,'Cam','Kapağını çıkar (metal kapak → gri kutu). Kavanozu durula.'],
+    box:['Karton kutu','📦',88,'Kâğıt','Kutuyu düzleştir, bantları sök. Yağlıysa geri dönüşmez.'],
+    can:['Metal içecek kutusu','🥫',90,'Metal','İçini boşalt, mümkünse ez. Gri metal kutusuna at.'],
+    bat:['Pil','🔋',96,'Pil','Pil asla çöpe atılmaz. Resmi pil toplama kutusuna götür.'],
+    trash:['Geri dönüşmeyen atık','🗑️',100,'Çöp','Siyah / genel atık kutusuna at.'],
+    mix:['Karışık ambalaj','🥤',48,'?','Birden fazla malzeme olabilir. Kapağı ayırıp parçaları ayrı tara.']};
+  const dol = (h, d) => h <= 0 ? 0 : Math.min(100, Math.max(0, (h - d) / h * 100));
+  const K = [['A-01','A Blok Girişi','Plastik',62,88,22,40],['A-02','A Blok Girişi','Kâğıt',41,91,34,40],['A-03','A Blok 2. Kat','Metal',28,76,14,20],
+    ['B-01','B Blok Laboratuvar','Plastik',87,64,72,40],['B-02','B Blok Laboratuvar','Pil',19,95,84,22],['K-01','Kantin','Cam',54,81,26,66],
+    ['K-02','Kantin','Kâğıt',93,70,38,80],['Y-01','Yurt Girişi','Plastik',35,58,76,72]].map(([id,yer,tur,p,pil,x,y]) =>
+    ({id,yer,tur,yukseklik_cm:H,mesafe_cm:H*(1-p/100),doluluk:p,pil,x,y,son_olcum_dk:3}));
+  let puan = 120, tarama = 14;
+  const ozet = () => ({puan, tarama, kutu_sayisi: K.length, dolu_sayisi: K.filter(k => k.doluluk >= ESIK).length});
+  const yakin = tur => K.filter(k => k.tur === tur && k.doluluk < ESIK).sort((a, b) => Math.hypot(a.x-BEN[0], a.y-BEN[1]) - Math.hypot(b.x-BEN[0], b.y-BEN[1]))[0] || null;
+  const sonuc = (key, g, demo) => { const [ad, ikon, g0, tur, ipucu] = ORN[key]; const guven = g ?? g0, dusuk = guven < 60 || tur === '?', kr = KUR[tur];
+    const atl = K.find(k => k.tur === tur && k.doluluk >= ESIK);
+    return {ad, ikon, guven, dusuk_guven: dusuk, tur, kutu_adi: kr ? kr[0] : '', renk: kr ? kr[1] : '#999', ipucu, en_yakin: dusuk ? null : yakin(tur), dolu_atlanan: dusuk || !atl ? null : atl.yer, demo}; };
+  setInterval(() => K.forEach(k => { const r = Math.random(); k.mesafe_cm = Math.max(0, k.mesafe_cm - r * 1.2); k.doluluk = dol(k.yukseklik_cm, k.mesafe_cm); k.son_olcum_dk = r < .3 ? 0 : k.son_olcum_dk + 1; }), 4000);
+  return {
+    cekirdek_bilgi: () => 'AtıkGözü Android · v1.0',
+    kutular: () => K.map(k => ({...k})), ozet,
+    kural: ({tur}) => KUR[tur] ? {tur, kutu_adi: KUR[tur][0], renk: KUR[tur][1], kabul: KUR[tur][2], red: KUR[tur][3]} : null,
+    ornek_tani: ({ornek}) => sonuc(ornek, null, false),
+    foto_tani: ({boyut}) => { const a = ['pet','box','can','glass','pet','mix'], key = a[Math.floor(boyut / 7) % a.length]; return sonuc(key, key === 'mix' ? 48 : 70 + boyut % 28, true); },
+    attim: ({kutuId}) => { puan += 10; tarama++; const k = K.find(x => x.id === kutuId); if (k) { k.mesafe_cm = Math.max(0, k.mesafe_cm - 1.6); k.doluluk = dol(k.yukseklik_cm, k.mesafe_cm); } return ozet(); },
+    bosalt: ({kutuId}) => { const k = K.find(x => x.id === kutuId); if (!k) return false; k.mesafe_cm = k.yukseklik_cm * .97; k.doluluk = dol(k.yukseklik_cm, k.mesafe_cm); k.son_olcum_dk = 0; return true; },
+  };
+})();
+const api = (cmd, args = {}) => TAURI ? TAURI.invoke(cmd, args) : Promise.resolve(Yedek[cmd](args));
+
+// ---------- arayüz ----------
+const MARK = '<svg viewBox="0 0 512 512" width="100%" height="100%"><rect width="512" height="512" rx="116" fill="#0F2226"/><g fill="none" stroke="#F6A55A" stroke-width="22" stroke-linecap="round"><path d="M206 132 a70 70 0 0 1 100 0"/><path d="M176 102 a112 112 0 0 1 160 0"/></g><circle cx="256" cy="160" r="14" fill="#F6A55A"/><path d="M70 300 Q256 120 442 300 Q256 480 70 300 Z" fill="#19353A" stroke="#39CDAA" stroke-width="26" stroke-linejoin="round"/><circle cx="256" cy="300" r="86" fill="#BEE167"/><circle cx="256" cy="300" r="52" fill="#0F2226"/><path d="M232 322 C232 280 262 266 290 268 C290 300 270 326 232 322 Z" fill="#39CDAA"/></svg>';
+const $ = i => document.getElementById(i);
+$('bigLogo').innerHTML = MARK;
+$('smallLogo').innerHTML = MARK.replace('width="100%" height="100%"', 'width="40" height="40"');
+const COL = {Plastik:'#F2C230','Kâğıt':'#2A7DE1',Cam:'#3FA35B',Metal:'#8C99A0',Pil:'#cfd8dc','Çöp':'#2b2b2b'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let BINS = [], OZ = {puan: 0, tarama: 0, dolu_sayisi: 0, kutu_sayisi: 0}, cur = 'all', curBin = 'A-01', son = null, timer;
+
+window.go = id => { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
+  $('nav').classList.toggle('hide', id === 'login');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.n === id));
+  const s = $(id); if (s) s.scrollTop = 0; yenile(); };
+window.tab = n => { $('tIn').classList.toggle('on', n === 1); $('tUp').classList.toggle('on', n === 2); $('upOnly').classList.toggle('hide', n === 1); $('upOnly2').classList.toggle('hide', n === 1); };
+const fc = f => f >= 85 ? '#EF6B5B' : f >= 60 ? '#F6A55A' : '#39CDAA';
+const binRow = b => `<div class="card" style="padding:13px 14px;margin-bottom:10px;cursor:pointer" onclick="openBin('${esc(b.id)}')"><div class="row"><div class="dot" style="background:${COL[b.tur]};width:14px;height:14px;border:1px solid rgba(0,0,0,.15)"></div><div style="flex:1"><b style="font-size:15px">${esc(b.yer)}</b><div class="muted" style="font-size:12px">${esc(b.id)} · ${esc(b.tur)}${b.tur === 'Pil' ? ' / E-atık' : ''} · ${b.son_olcum_dk} dk önce</div></div><span class="pct" style="color:${fc(b.doluluk)}">%${Math.round(b.doluluk)}</span></div><div class="bar" style="margin-top:9px;height:8px"><i style="width:${b.doluluk}%;background:${fc(b.doluluk)}"></i></div>${b.doluluk >= 85 ? '<div style="font-size:12px;color:#c0463a;font-weight:700;margin-top:6px">Dolu – şu an önerilmiyor</div>' : ''}</div>`;
+window.filt = el => { cur = el.dataset.f; document.querySelectorAll('#map .chip').forEach(c => c.classList.toggle('on', c === el)); ciz(); };
+
+async function yenile() { try { [BINS, OZ] = await Promise.all([api('kutular'), api('ozet')]); ciz(); } catch (e) { toast('Hata: ' + esc(e)); } }
+function ciz() {
+  $('homeBins').innerHTML = BINS.slice(0, 3).map(binRow).join('');
+  const L = BINS.filter(b => cur === 'all' || b.tur === cur);
+  $('mapList').innerHTML = L.map(binRow).join('');
+  const mb = $('mapBox'); mb.querySelectorAll('.pin').forEach(p => p.remove());
+  L.forEach(b => { const p = document.createElement('div'); p.className = 'pin'; p.style.left = b.x + '%'; p.style.top = b.y + '%'; p.style.background = COL[b.tur]; p.innerHTML = '<b>' + Math.round(b.doluluk) + '</b>'; p.onclick = () => openBin(b.id); mb.appendChild(p); });
+  const full = BINS.filter(b => b.doluluk >= 85);
+  $('kFull').textContent = OZ.dolu_sayisi; $('kBins').textContent = OZ.kutu_sayisi;
+  $('alerts').innerHTML = full.map(b => `<div class="card alert"><div class="row" style="justify-content:space-between"><div><b>⚠️ ${esc(b.yer)} · ${esc(b.tur)}</b><div class="muted" style="font-size:13px">${esc(b.id)} · %${Math.round(b.doluluk)} dolu · ${b.son_olcum_dk} dk önce</div></div><button class="chip on" style="margin:0" onclick="empty('${esc(b.id)}')">Boşaltıldı</button></div></div>`).join('');
+  $('adminBins').innerHTML = BINS.map(b => `<div class="row" style="margin:8px 0;font-size:14px"><div class="dot" style="background:${COL[b.tur]};border:1px solid rgba(0,0,0,.15)"></div><div style="flex:1">${esc(b.id)} · ${esc(b.yer)}</div><div style="width:80px" class="bar"><i style="width:${b.doluluk}%;background:${fc(b.doluluk)}"></i></div><b style="width:42px;text-align:right">%${Math.round(b.doluluk)}</b></div>`).join('');
+  const tw = [['PET şişe',38],['Karton / kâğıt',24],['Metal kutu',14],['Cam',11],['Karışık ambalaj',8],['Pil',5]];
+  $('topWaste').innerHTML = tw.map(t => `<div class="row" style="margin:7px 0;font-size:14px"><div style="width:120px">${t[0]}</div><div class="bar" style="flex:1"><i style="width:${t[1]*2.4}%;background:var(--teal)"></i></div><b style="width:36px;text-align:right">%${t[1]}</b></div>`).join('');
+  document.querySelectorAll('.pts').forEach(e => e.textContent = OZ.puan); $('scanCount').textContent = OZ.tarama;
+  if ($('bin').classList.contains('on')) fillBin();
+}
+window.openBin = id => { curBin = id; go('bin'); };
+async function fillBin() { const b = BINS.find(x => x.id === curBin); if (!b) return; const r = await api('kural', {tur: b.tur});
+  $('bTitle').textContent = b.yer; $('bId').textContent = b.id + ' · Akıllı kutu'; $('bType').textContent = b.tur + (b.tur === 'Pil' ? ' / E-atık' : '') + ' kutusu';
+  $('bDot').style.background = COL[b.tur]; $('bPct').textContent = '%' + Math.round(b.doluluk); $('bPct').style.color = fc(b.doluluk);
+  $('bBar').style.width = b.doluluk + '%'; $('bBar').style.background = fc(b.doluluk); $('bBat').textContent = '%' + b.pil; $('bLast').textContent = b.son_olcum_dk + ' dk önce';
+  $('bOk').textContent = r ? r.kabul : ''; $('bNo').textContent = r ? r.red : '';
+  $('bSensor').textContent = `Sensör: ${b.mesafe_cm.toFixed(1)} cm · Kutu: ${b.yukseklik_cm} cm → (H − d) / H = %${Math.round(b.doluluk)}`;
+  let s = 0; for (const c of b.id) s += c.charCodeAt(0); let q = '';
+  for (let j = 0; j < 49; j++) { const r2 = Math.floor(j / 7), c = j % 7, corner = (r2 < 2 && c < 2) || (r2 < 2 && c > 4) || (r2 > 4 && c < 2); q += '<i class="' + (corner || ((j * s + 7) % 3 !== 0) ? '' : 'o') + '"></i>'; }
+  $('qr').innerHTML = q; }
+window.demo = async (k, boyut) => { go('analyze'); await new Promise(r => setTimeout(r, 1200));
+  const s = boyut != null ? await api('foto_tani', {boyut}) : await api('ornek_tani', {ornek: k}); goster(s); };
+function goster(s) { son = s; if (s.dusuk_guven) { $('lcConf').textContent = 'Güven düşük: %' + s.guven; go('lowconf'); return; }
+  $('rIcon').textContent = s.ikon; $('rName').textContent = s.ad; $('rConf').textContent = 'Güven: %' + s.guven + ' · ' + (s.guven >= 85 ? 'yüksek' : 'orta') + (s.demo ? ' · demo tanıma' : '');
+  $('rBar').style.width = s.guven + '%';
+  $('rBin').style.background = s.renk; $('rBin').style.color = ['Kâğıt','Cam','Çöp'].includes(s.tur) ? '#fff' : '#0F2226'; $('rBin').textContent = '🗑️ ' + s.kutu_adi; $('rTip').textContent = s.ipucu;
+  const b = s.en_yakin;
+  if (b) { $('rNear').classList.remove('hide'); $('rNearName').textContent = b.yer + ' (' + b.id + ')'; $('rNearPct').textContent = '%' + Math.round(b.doluluk); $('rNearPct').style.color = fc(b.doluluk);
+    $('rNearBar').style.width = b.doluluk + '%'; $('rNearBar').style.background = fc(b.doluluk);
+    $('rNearInfo').textContent = 'Yaklaşık 2 dk yürüme' + (s.dolu_atlanan ? ' · ' + s.dolu_atlanan + ' kutusu dolu olduğu için önerilmedi' : ''); curBin = b.id; }
+  else $('rNear').classList.add('hide');
+  go('result'); }
+window.photo = inp => { const f = inp.files && inp.files[0]; if (!f) return; const u = URL.createObjectURL(f);
+  const cam = $('cam'), eski = cam.innerHTML; cam.innerHTML = '<img src="' + u + '">';
+  toast('Demo tanıma: gerçek yapay zekâ bir sonraki sürümde. Sonuç fotoğrafa göre <b>örnek</b> olarak üretilir.');
+  setTimeout(() => { demo(null, f.size); setTimeout(() => { cam.innerHTML = eski; inp.value = ''; }, 1500); }, 500); };
+window.done = async () => { OZ = await api('attim', {kutuId: curBin}); toast('Harika! <b>+10 puan</b> · Toplam ' + OZ.puan); go('home'); };
+window.empty = async id => { await api('bosalt', {kutuId: id}); toast('Kutu boşaltıldı olarak işaretlendi.'); yenile(); };
+window.report = () => toast('Bildirimin kurum paneline iletildi. <b>Teşekkürler!</b>');
+function toast(h) { const t = $('toast'); t.innerHTML = h; t.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('on'), 2800); }
+window.toast = toast;
+api('cekirdek_bilgi').then(v => $('core').textContent = v);
+setInterval(yenile, 4000);
+setInterval(() => { const d = new Date(); $('clock').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }, 10000);
+const start = (location.hash || '#login').slice(1); go($(start) ? start : 'login');
+}
+</script>
+
+</body>
+</html>
